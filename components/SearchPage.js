@@ -1,140 +1,71 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState } from "react";
 import {
   SafeAreaView,
-  View,
-  TextInput,
-  FlatList,
-  TouchableOpacity,
-  ActivityIndicator,
-  Text,
   StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { getFirestore, collection, getDocs } from "firebase/firestore";
-import { app } from "../Firebase"; // Replace with your Firebase configuration import
+
+const data = [
+  "Olive Garden Terrace",
+  "Sushi Harbor",
+  "Flame & Fork Steakhouse",
+  "The Green Bowl",
+];
 
 export default function SearchPage({ navigation }) {
-  const [searchText, setSearchText] = useState("");
-  const [data, setData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    const db = getFirestore(app);
-
-    // Fetch data from the "birthday" collection
-    const birthdaySnapshot = await getDocs(collection(db, "birthday"));
-    const birthdayData = birthdaySnapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
-
-    // Fetch data from the "party" collection
-    const partySnapshot = await getDocs(collection(db, "party"));
-    const partyData = partySnapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
-
-    // Combine both datasets
-    const combinedData = [...birthdayData, ...partyData];
-    setData(combinedData);
-    setIsLoading(false);
-  };
-
-  const handleSearch = (text) => {
-    setSearchText(text);
-    const filtered = data.filter((item) =>
-      item.name.toLowerCase().includes(text.toLowerCase())
-    );
-    setFilteredData(filtered);
-  };
-
-  const renderListItem = ({ item }) => (
-    <TouchableOpacity
-      style={styles.listItem}
-      onPress={() =>
-        navigation.navigate("BirthdayPage", {
-          restaurantId: item.id,
-          item: item,
-        })
-      }
-    >
-      <Text style={styles.listItemText}>{item.name}</Text>
-    </TouchableOpacity>
+  const results = useMemo(
+    () => data.filter((name) => name.toLowerCase().includes(query.toLowerCase())),
+    [query]
   );
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search for birthdays and parties"
-          onChangeText={handleSearch}
-          value={searchText}
-          placeholderTextColor="#A9A9A9"
-        />
-      </View>
-      {isLoading ? (
-        <ActivityIndicator style={styles.loader} size="large" color="#000000" />
-      ) : searchText.length > 0 ? (
-        <FlatList
-          data={filteredData}
-          renderItem={renderListItem}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContainer}
-        />
-      ) : (
-        <Text style={styles.noResultsText}>No results found</Text>
-      )}
+      <Text style={styles.title}>Find restaurants</Text>
+      <TextInput
+        placeholder="Search by name or cuisine"
+        value={query}
+        onChangeText={setQuery}
+        style={styles.input}
+      />
+
+      {results.map((name) => (
+        <View key={name} style={styles.resultItem}>
+          <Text style={styles.resultText}>{name}</Text>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Reservation", { restaurant: { name } })}
+          >
+            <Text style={styles.link}>Reserve</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-  },
-  searchContainer: {
-    padding: 16,
-  },
-  searchInput: {
-    height: 48,
-    borderColor: "#DDDDDD",
+  container: { flex: 1, backgroundColor: "#fff", padding: 16 },
+  title: { fontSize: 28, fontWeight: "700", color: "#7c2d12", marginBottom: 14 },
+  input: {
     borderWidth: 1,
+    borderColor: "#fed7aa",
     borderRadius: 8,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: "#333333",
+    padding: 12,
+    marginBottom: 16,
+    backgroundColor: "#fff7ed",
   },
-  loader: {
-    flex: 1,
-    justifyContent: "center",
+  resultItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#ffedd5",
   },
-  listContainer: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  listItem: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: "#F2F2F2",
-    marginBottom: 8,
-  },
-  listItemText: {
-    fontSize: 16,
-    color: "#333333",
-  },
-  noResultsText: {
-    textAlign: "center",
-    marginTop: 16,
-    fontSize: 16,
-    color: "#333333",
-  },
+  resultText: { color: "#7c2d12", fontSize: 16 },
+  link: { color: "#ea580c", fontWeight: "600" },
 });

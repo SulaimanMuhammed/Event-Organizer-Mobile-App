@@ -1,165 +1,69 @@
 import React, { useState } from "react";
-import { StyleSheet } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator } from "@react-navigation/stack";
 import { Ionicons } from "@expo/vector-icons";
+import { Provider } from "react-redux";
 import store from "./redux/Store";
 import IntroScreen from "./components/IntroScreen";
 import HomeScreen from "./components/Home";
 import SearchScreen from "./components/SearchPage";
 import UserScreen from "./components/UserPage";
-import Party from "./components/Party";
-import Birthday from "./components/Birthday";
-import BirthdayPage from "./components/BirthdayPage";
-import { Provider } from "react-redux";
-import ViewCart from "./components/ViewCart";
-import {
-  LoginAndRegister,
-  LoginScreen,
-  RegisterScreen,
-} from "./components/Login";
-import Planner from "./components/Planner";
 import ReservationPage from "./components/ReservationPage";
-import EmailVerificationScreen from "./components/EmailVerificationScreen";
 
 const Tab = createBottomTabNavigator();
-const Stack = createStackNavigator(); // new stack navigator for PartyScreen
-const renderTabIcon = (route, focused, color, size) => {
-  let iconName;
-  if (route.name === "Home") {
-    iconName = focused ? "home" : "home-outline";
-  } else if (route.name === "Search") {
-    iconName = focused ? "search" : "search-outline";
-  } else if (route.name === "User") {
-    iconName = focused ? "person" : "person-outline";
-  }
-  return <Ionicons name={iconName} size={size} color={color} />;
+const Stack = createStackNavigator();
+
+const tabIcon = (routeName, focused, color, size) => {
+  const icons = {
+    Home: focused ? "restaurant" : "restaurant-outline",
+    Search: focused ? "search" : "search-outline",
+    Account: focused ? "person" : "person-outline",
+  };
+
+  return <Ionicons name={icons[routeName]} size={size} color={color} />;
 };
-function MainStackScreen() {
+
+function MainTabs() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
+        headerShown: false,
         tabBarIcon: ({ focused, color, size }) =>
-          renderTabIcon(route, focused, color, size),
-
-        tabBarActiveTintColor: "#f6437b",
-        tabBarInactiveTintColor: "gray",
-        tabBarStyle: [
-          {
-            display: "flex",
-          },
-          null,
-        ],
+          tabIcon(route.name, focused, color, size),
+        tabBarActiveTintColor: "#d9480f",
       })}
-      //  tabBarOptions={{
-      //     activeTintColor: '#f6437b',
-      //     inactiveTintColor: 'gray',
-      //   }}
     >
-      <Tab.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{ headerShown: false }}
-      />
-      <Tab.Screen
-        name="Search"
-        component={SearchScreen}
-        options={{ headerShown: false }}
-      />
-      <Tab.Screen
-        name="User"
-        component={UserScreen}
-        options={{ headerShown: false }}
-      />
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Search" component={SearchScreen} />
+      <Tab.Screen name="Account" component={UserScreen} />
     </Tab.Navigator>
   );
 }
 
 export default function App() {
-  const [showRealApp, setShowRealApp] = useState(false);
-  const onDone = () => {
-    setShowRealApp(true);
-  };
-  const onSkip = () => {
-    setShowRealApp(true);
-  };
+  const [completedIntro, setCompletedIntro] = useState(false);
 
   return (
     <Provider store={store}>
       <NavigationContainer>
-        {showRealApp ? (
-          <Stack.Navigator
-            screenOptions={{
-              gestureEnabled: false,
-            }}
-          >
+        {completedIntro ? (
+          <Stack.Navigator>
             <Stack.Screen
-              name="Main"
-              component={MainStackScreen}
+              name="FoodReserve"
+              component={MainTabs}
               options={{ headerShown: false }}
             />
             <Stack.Screen
-              name="Party"
-              component={Party}
-              options={{ headerShown: false, tabBarVisible: false }}
-            />
-            <Stack.Screen
-              name="Birthday"
-              component={Birthday}
-              options={{ headerShown: false, tabBarVisible: false }}
-            />
-            <Stack.Screen
-              name="BirthdayPage"
-              component={BirthdayPage}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen
-              name="ViewCart"
-              component={ViewCart}
-              options={{ headerShown: false, tabBarVisible: false }}
-            />
-            <Stack.Screen
-              name="Login"
-              component={LoginScreen}
-              options={{ headerShown: false, tabBarVisible: false }}
-            />
-            <Stack.Screen
-              name="Register"
-              component={RegisterScreen}
-              options={{ headerShown: false, tabBarVisible: false }}
-            />
-            <Stack.Screen
-              name="LoginAndRegister"
-              component={LoginAndRegister}
-              options={{ headerShown: false, tabBarVisible: false }}
-            />
-            <Stack.Screen
-              name="Planner"
-              component={Planner}
-              options={{ headerShown: false, tabBarVisible: false }}
-            />
-            <Stack.Screen
-              name="ReservationPage"
+              name="Reservation"
               component={ReservationPage}
-              options={{ headerShown: false, tabBarVisible: false }}
-            />
-            <Stack.Screen
-              name="EmailVerificationScreen"
-              component={EmailVerificationScreen}
-              options={{ headerShown: false, tabBarVisible: false }}
+              options={{ title: "Book a table" }}
             />
           </Stack.Navigator>
         ) : (
-          <IntroScreen onDone={onDone} onSkip={onSkip} />
+          <IntroScreen onDone={() => setCompletedIntro(true)} />
         )}
       </NavigationContainer>
     </Provider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
