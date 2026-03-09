@@ -1,106 +1,58 @@
 import React from "react";
-import { SafeAreaView, StyleSheet, Text, View, Image } from "react-native";
-import AppIntroSlider from "react-native-app-intro-slider";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import NavBar from "./Navbar";
-const slides = [
-  {
-    key: "s1",
-    text: "Welcome to Hafalat",
-    title: "Party Like Never Before",
-    image: require("../photos/birthday-party.png"),
-    backgroundColor: "blue",
-  },
-  {
-    key: "s2",
-    title: "Planning Made Easier! ",
-    text: "With a Touch of Button",
-    image: require("../photos/bride-and-groom.png"),
-    backgroundColor: "white",
-  },
-  {
-    key: "s3",
-    title: "Great Offers",
-    text: "Enjoy Great offers on our all services",
-    image: require("../photos/1.png"),
-    backgroundColor: "white",
-  },
-  {
-    key: "s4",
-    title: "",
-    text: " Best Deals on all our services",
-    image: require("../photos/1.png"),
-    backgroundColor: "white",
-  },
-];
-
-const IntroScreen = ({ onDone, onSkip }) => {
-  const RenderItem = ({ item }) => {
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: item.backgroundColor,
-          alignItems: "center",
-          justifyContent: "space-around",
-          paddingBottom: 100,
-        }}
-      >
-        <Text style={styles.introTitleStyle}>{item.title}</Text>
-        <Image style={styles.introImageStyle} source={item.image} />
-
-        <Text style={styles.introTextStyle}>{item.text}</Text>
-      </View>
-    );
-  };
-
+export default function IntroScreen({ onDone }) {
   return (
-    <AppIntroSlider
-      data={slides}
-      renderItem={RenderItem}
-      onDone={onDone}
-      showSkipButton={true}
-      onSkip={onSkip}
-    />
+    <View style={styles.container}>
+      <Image source={require("../photos/restaurant1.jpg")} style={styles.hero} />
+      <Text style={styles.title}>FoodReserve</Text>
+      <Text style={styles.subtitle}>
+        Discover restaurants, check availability, and reserve your next meal in
+        under a minute.
+      </Text>
+      <TouchableOpacity style={styles.button} onPress={onDone}>
+        <Text style={styles.buttonText}>Get Started</Text>
+      </TouchableOpacity>
+    </View>
   );
-};
-
-export default IntroScreen;
+}
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#ffff",
-    // alignItems: 'center',
-    // padding: 10,
+    backgroundColor: "#fff4e6",
     justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
   },
-  titleStyle: {
-    padding: 10,
-    textAlign: "center",
-    fontSize: 18,
-    fontWeight: "bold",
+  hero: {
+    width: "100%",
+    height: 300,
+    borderRadius: 16,
+    marginBottom: 24,
   },
-  paragraphStyle: {
-    padding: 20,
-    textAlign: "center",
+  title: {
+    fontSize: 36,
+    fontWeight: "700",
+    color: "#9a3412",
+  },
+  subtitle: {
     fontSize: 16,
-  },
-  introImageStyle: {
-    width: "80%",
-    height: 200,
-  },
-  introTextStyle: {
-    fontSize: 18,
-    color: "#f6437b",
     textAlign: "center",
-    paddingVertical: 30,
+    lineHeight: 22,
+    color: "#7c2d12",
+    marginVertical: 16,
   },
-  introTitleStyle: {
-    fontSize: 25,
-    color: "#f6437b",
-    textAlign: "center",
-    marginBottom: 16,
-    fontWeight: "bold",
+  button: {
+    marginTop: 12,
+    backgroundColor: "#ea580c",
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 10,
+  },
+  buttonText: {
+    color: "white",
+    fontWeight: "600",
+    fontSize: 16,
   },
 });
